@@ -42,10 +42,10 @@
       "id": "sample-notes",
       "title": "Notizen",
       "description": "Lokale Notizen anzeigen und hinzufügen. Die Notizoberfläche und der OVD-Assistent verwenden dieselben Funktionen.",
-      "version": "0.2.0",
+      "version": "0.5.0",
       "apiVersion": 1,
       "package": {
-        "path": "packages/sample-notes/0.2.0",
+        "path": "packages/sample-notes/0.5.0",
         "files": [
           {
             "path": "LICENSE",
@@ -53,19 +53,19 @@
           },
           {
             "path": "README.md",
-            "sha256": "60a228b8b895bdbb6c80c6321db72d5824f5ee6111677d6b884628ed58ae4992"
+            "sha256": "1f8bcceeb620af980b924486d1c48de69b9c8025b6c49b097f8c12fc3b2f38a7"
           },
           {
             "path": "backend.cjs",
-            "sha256": "d84f7a650717791c3d23e0cbeac1852bbe08b23f2a174d645cb6d4a3a9177691"
+            "sha256": "20b60e9691badb58975ac162eaa254f8c88aed8ff3d67dad03558f0716ca8dea"
           },
           {
             "path": "module.json",
-            "sha256": "7cf15b0a7284c89ce4338f66dc7094ff5c1d4c8fea8616c090c608a0af8b49a3"
+            "sha256": "29accb1ca08e6fb887af4dcdd8fc9f942ce81dd7b06f730989734c0e080775ed"
           },
           {
             "path": "notes.html",
-            "sha256": "5f01cebd19441cac19a835d40c2e3c69287f8f9d6c3c7bf6befe028d46ed0377"
+            "sha256": "e4dcb6af4b86002b4c6bb5ddc8bc4878ec70216cc53398003aa5a0b600adf317"
           },
           {
             "path": "settings.html",

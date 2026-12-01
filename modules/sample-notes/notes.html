@@ -6,10 +6,19 @@
 <title data-en="Notes">Notizen</title>
 <style>
 :root{font:13px system-ui,sans-serif;color:#18253c;background:#f4f6fa}*{box-sizing:border-box}body{margin:0}main{max-width:780px;margin:auto;padding:24px}header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}h1{font-size:20px;margin:0 0 5px}p{margin:0;color:#52637b;line-height:1.6}button,input,textarea{font:inherit}button{cursor:pointer;border:1px solid #d6deea;border-radius:7px;padding:8px 12px;background:white;color:#48379f;font-weight:600}button:disabled{opacity:.6;cursor:default}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #9989ed;outline-offset:2px}.note-editor{border:1px solid #d6deea;border-radius:10px;background:white;padding:14px;margin-bottom:22px}label{display:block;font-weight:650;margin-bottom:8px}textarea{display:block;width:100%;resize:vertical;min-height:92px;border:0;outline:0;padding:0;color:#18253c;line-height:1.6}.note-editor>div{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid #edf0f5;margin-top:12px;padding-top:10px}small{font-size:11px;color:#52637b}#save{background:#6555c7;color:white;border-color:#6555c7}.search{display:flex;gap:12px;align-items:center;margin-bottom:12px}.search input{flex:1;min-width:0;border:1px solid #d6deea;border-radius:8px;padding:10px;background:white}.search span{color:#52637b;font-size:11px;white-space:nowrap}ul{list-style:none;padding:0;margin:0}li{padding:15px;border:1px solid #d6deea;border-radius:9px;background:white;margin-bottom:9px}li p{color:#18253c;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:9px}time{font-size:11px;color:#52637b}.feedback{min-height:22px;margin-bottom:9px;font-size:12px}.feedback.error{color:#a52d42}.empty{padding:25px;text-align:center;border:1px dashed #d6deea;border-radius:9px;color:#52637b}#more{width:100%;margin-top:5px}footer{font-size:11px;color:#52637b;line-height:1.6;margin-top:20px}@media(max-width:480px){main{padding:16px}header{align-items:flex-start}.search{flex-wrap:wrap}.search input{flex-basis:100%}}
+
+#note-detail>article{margin-top:12px;padding:15px;border:1px solid #d6deea;border-radius:9px;background:white}
+#note-detail article:focus-visible{outline:2px solid #6555c7;outline-offset:2px}
+#note-detail article p{color:#18253c;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:9px}
 </style>
 </head>
 <body>
 <main>
+<section id="note-detail" hidden>
+<button type="button" id="back" data-en="Back to notes">Zurück zu den Notizen</button>
+<article tabindex="-1"><p></p><time></time></article>
+</section>
+<div id="library">
 <header><div><h1 data-en="Notes">Notizen</h1><p data-en="Save your thoughts and find them later.">Gedanken festhalten und später wiederfinden.</p></div><button id="refresh" type="button" data-en="Refresh">Aktualisieren</button></header>
 <section class="note-editor" aria-label="Neue Notiz"><label for="note" data-en="New note">Neue Notiz</label><textarea id="note" maxlength="2000" required placeholder="Was möchtest du dir merken?"></textarea><div><small id="length">0 / 2000 Zeichen</small><button id="save" type="button" data-en="Save note">Notiz speichern</button></div></section>
 <div class="search"><input id="search" type="search" maxlength="120" aria-label="Notizen durchsuchen" placeholder="Notizen durchsuchen …"><span id="count"></span></div>
@@ -18,6 +27,7 @@
 <div class="empty" id="empty" hidden>Noch keine Notizen vorhanden.</div>
 <button id="more" type="button" data-en="Load more notes" hidden>Weitere Notizen laden</button>
 <footer data-en="Notes are stored locally. You can also ask the OVD Assistant to add or search for a note.">Die Notizen liegen lokal im Datenverzeichnis dieses Moduls. Du kannst auch den OVD-Assistenten bitten, eine Notiz anzulegen oder zu suchen.</footer>
+</div>
 </main>
 <script>
 'use strict';
@@ -46,6 +56,55 @@ let nextOffset, version = 0, searchTimer, total, locale = 'de';
 let feedbackState = '', errorDetail = '';
 const labels = [...document.querySelectorAll('[data-en]')].map(element => ({ element, de: element.textContent, en: element.dataset.en }));
 function t(de, en) { return locale === 'en' ? en : de; }
+const library = document.getElementById('library'), detail = document.getElementById('note-detail');
+let navigation = 0, returnFocus, returnScroll = 0;
+
+function showLibrary() {
+  navigation++;
+  if (detail.hidden) return;
+  detail.hidden = true;
+  library.hidden = false;
+  (returnFocus?.isConnected ? returnFocus : search).focus({ preventScroll: true });
+  window.scrollTo(0, returnScroll);
+}
+
+document.getElementById('back').addEventListener('click', showLibrary);
+addEventListener('message', async event => {
+  const request = event.data;
+  if (event.source !== parent || request?.type !== 'ovd:open-reference' ||
+      typeof request.requestId !== 'string' || !request.requestId || request.requestId.length > 100) return;
+  const { requestId, reference } = request;
+  const current = ++navigation;
+  let opened = false;
+  try {
+    if (reference?.moduleId === 'sample-notes' && reference.type === 'note' &&
+        typeof reference.id === 'string' && reference.id.length > 0 && reference.id.length <= 100) {
+      const note = await invoke('sample-notes.reference', { id: reference.id });
+      if (current === navigation && note.id === reference.id && note.type === 'note' && note.moduleId === 'sample-notes') {
+        if (detail.hidden) {
+          returnFocus = library.contains(document.activeElement) ? document.activeElement : search;
+          returnScroll = window.scrollY;
+        }
+        const article = detail.querySelector('article'), date = article.querySelector('time');
+        article.dataset.noteId = note.id;
+        article.setAttribute('aria-label', note.title);
+        article.querySelector('p').textContent = note.text;
+        date.dateTime = note.sourceUpdatedAt;
+        formatDate(date);
+        library.hidden = true;
+        detail.hidden = false;
+        article.focus();
+        opened = true;
+      }
+    }
+  } catch {
+    // Deletion or an unavailable backend leaves the exact source unresolved.
+  }
+  if (!opened && current === navigation) showLibrary();
+  parent.postMessage({ type: 'ovd:open-reference-result', requestId, opened,
+    ...(opened ? { reference: { moduleId: 'sample-notes', type: 'note', id: reference.id } } : {}) }, '*');
+});
+
 function formatDate(date) { date.textContent = new Date(date.dateTime).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' }); }
 function renderFeedback() {
   const messages = {
@@ -77,7 +136,7 @@ addEventListener('message', event => {
   search.setAttribute('aria-label', t('Notizen durchsuchen', 'Search notes'));
   search.placeholder = t('Notizen durchsuchen …', 'Search notes…');
   list.setAttribute('aria-label', t('Gespeicherte Notizen', 'Saved notes'));
-  list.querySelectorAll('time').forEach(formatDate);
+  document.querySelectorAll('time[datetime]').forEach(formatDate);
   updateSummary();
   renderFeedback();
 });

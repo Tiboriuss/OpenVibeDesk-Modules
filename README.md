@@ -26,7 +26,7 @@ New or changed module code requires explicit approval, including when **Ohne Abf
 
 | Module | ID / version | Functions |
 | --- | --- | --- |
-| [Notes / Notizen](modules/sample-notes/README.md) | `sample-notes` / `0.2.0` | Add, list and search local notes through its window or the Assistant. |
+| [Notes / Notizen](modules/sample-notes/README.md) | `sample-notes` / `0.5.0` | Add and search local notes. Open a chat result at the exact note, even after restart. Requires [OVD v0.1.15](https://github.com/Tiboriuss/OpenVibeDesk/releases/tag/v0.1.15) or a compatible build with host API revision 4. |
 | [Skill Library / Skill-Bibliothek](modules/skill-library/README.md) | `skill-library` / `0.3.0` | Browse reusable instructions as tiles, organize categories and favorites, edit skills in a dialog, and attach them to chat requests. |
 | [Memory / Gedächtnis](modules/memory/README.md) | `memory` / `0.2.0` | Save and recall sourced facts, review optional chat observations, and configure recall visibility through the interface or Assistant. |
 

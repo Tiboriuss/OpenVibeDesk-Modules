@@ -2,11 +2,11 @@
 
 [Module catalog](https://github.com/Tiboriuss/OpenVibeDesk-Modules) · [Contributing](https://github.com/Tiboriuss/OpenVibeDesk-Modules/blob/main/CONTRIBUTING.md) · [OVD module contract](https://github.com/Tiboriuss/OpenVibeDesk/blob/main/CONTRIBUTING.md#building-modules)
 
-A self-contained local notes module for OpenVibeDesk. Version **0.2.0** follows the host’s English or German interface language for the Notes window, settings and Assistant discovery. Switching languages preserves the current draft, search and saved notes.
+A self-contained local notes module for OpenVibeDesk. Version **0.5.0** lets you open a note directly from an Assistant search result. It follows the host’s English or German interface language for the Notes window, settings and Assistant discovery.
 
 ## Install
 
-Use a host with the [module localization contract](https://github.com/Tiboriuss/OpenVibeDesk/blob/5108227/docs/localization.md). Earlier hosts with strict API-1 manifests reject the `locales` field. Version **0.1.0** is the previous German-only package.
+Use a host supporting module host API revision 4 or later. Notes **0.2.0** supports older hosts with the [module localization contract](https://github.com/Tiboriuss/OpenVibeDesk/blob/5108227/docs/localization.md). Updating keeps the existing note IDs and texts.
 
 Add `https://github.com/Tiboriuss/OpenVibeDesk-Modules` under **Settings → Modules → Module sources**. If the repository is private, enter a repository-scoped token with **Contents: Read-only**. Save, load the catalog and install Notes (**Notizen** in the repository listing). Approve the module's local code before activating it, then open Notes from the OVD dock.
 
@@ -18,8 +18,11 @@ The same functions are available to the OVD Assistant after approval. Try “Sav
 
 | Tool | Arguments | Behavior |
 | --- | --- | --- |
-| `sample-notes.list` | Optional `query`, `offset`, `limit` | Search/list notes, with `hasMore` and `nextOffset`. Default limit 20, maximum 50. |
+| `sample-notes.list` | Optional `query`, `offset`, `limit` | Return a page of notes and their result references. Default limit 20, maximum 50. Follow `nextOffset` when `hasMore` is set. |
 | `sample-notes.add` | `text` | Add one note of up to 2,000 characters. |
+| `sample-notes.reference` | `id` | Look up one exact saved note, including its current text and revision. |
+
+Ask the Assistant for two notes with the same first line. Opening either result shows the chosen note in its module window. **Back to notes** restores the previous list and draft. A saved answer keeps pointing to the same note after an OVD restart. If the note disappears, the link reports that the source is unavailable.
 
 The module stores up to 500 notes in `notes.json`, serializes changes, writes atomically, and honors cancellation. A listed page contains at most 24 KiB of note data. Editing and deletion are not implemented in this starter. Disabling the module preserves its data.
 

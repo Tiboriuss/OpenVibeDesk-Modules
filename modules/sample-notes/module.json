@@ -1,8 +1,9 @@
 {
   "apiVersion": 1,
+  "hostApi": { "min": 4 },
   "id": "sample-notes",
   "title": "Notizen",
-  "version": "0.2.0",
+  "version": "0.5.0",
   "description": "Lokale Notizen anzeigen und hinzufügen. Die Notizoberfläche und der OVD-Assistent verwenden dieselben Funktionen.",
   "keywords": ["notiz", "notizen", "notes", "merken", "gedanke"],
   "locales": {
@@ -16,16 +17,18 @@
       "title": "Notes",
       "description": "Save and search local notes from the Notes window or the Assistant.",
       "keywords": ["notes", "memo", "ideas", "thoughts"],
+      "referenceTypes": { "note": { "title": "Note" } },
       "views": { "notes": { "title": "Notes" } },
       "navigation": { "notes": { "title": "Notes" } },
       "settings": { "settings": { "title": "Notes", "description": "Local storage and use of the Notes module", "keywords": ["notes", "memo", "local", "storage"] } },
       "tools": {
+        "sample-notes.reference": { "label": "Read note", "description": "Read the current text of a saved note by ID." },
         "sample-notes.list": { "label": "List notes", "description": "List local notes or search their text. Returns a bounded page and an optional continuation offset.", "keywords": ["lookup", "retrieve"] },
         "sample-notes.add": { "label": "Add note", "description": "Save a new local note in this module’s data directory.", "keywords": ["write", "capture"] }
       }
     }
   },
-  "capabilities": ["sample-notes.list", "sample-notes.add"],
+  "capabilities": ["sample-notes.list", "sample-notes.add", "sample-notes.reference"],
   "permissions": ["storage.module-data"],
   "runtime": { "type": "process", "entry": "backend.cjs" },
   "tools": [
@@ -53,9 +56,21 @@
         "required": ["text"],
         "additionalProperties": false
       }
+    },
+    {
+      "name": "sample-notes.reference",
+      "label": "Notiz lesen",
+      "description": "Eine Notiz anhand ihrer stabilen ID lesen. Liefert den aktuellen Text und seine Version.",
+      "parameters": {
+        "type": "object",
+        "properties": { "id": { "type": "string", "minLength": 1, "maxLength": 100 } },
+        "required": ["id"],
+        "additionalProperties": false
+      }
     }
   ],
   "contributions": {
+    "referenceTypes": [{ "id": "note", "title": "Notiz", "snapshotTool": "sample-notes.reference", "openView": "notes" }],
     "views": [{ "id": "notes", "title": "Notizen", "entry": "notes.html", "icon": "file" }],
     "navigation": [{ "id": "notes", "title": "Notizen", "view": "notes", "icon": "file", "order": 55 }],
     "settings": [{ "id": "settings", "title": "Notizen", "description": "Lokaler Speicher und Verwendung des Notizmoduls", "keywords": ["notiz", "notizen", "notes", "speicher", "lokal"], "entry": "settings.html", "icon": "file", "order": 100 }]
